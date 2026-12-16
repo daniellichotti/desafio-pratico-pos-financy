@@ -1,8 +1,8 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuthStore } from '../stores/auth'
 import logo from '@/assets/logo.svg'
-import { Avatar, AvatarFallback } from './ui/avatar'
-import { cn, getInitials } from '@/lib/utils'
+import { UserAvatar } from './UserAvatar'
+import { cn } from '@/lib/utils'
 
 const navItems = [
   { to: '/', label: 'Dashboard' },
@@ -41,9 +41,7 @@ export function Header() {
         </nav>
 
         <Link to="/perfil" aria-label="Meu perfil" className="shrink-0">
-          <Avatar>
-            <AvatarFallback>{getInitials(user?.name)}</AvatarFallback>
-          </Avatar>
+          <UserAvatar user={user} />
         </Link>
       </div>
     </header>

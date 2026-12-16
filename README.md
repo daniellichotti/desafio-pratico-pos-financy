@@ -48,8 +48,9 @@ Cada usuário vê e gerencia apenas os próprios dados.
 
 ## Tecnologias
 
-- **Back-end:** TypeScript, Express, Apollo Server, TypeGraphQL, Prisma, SQLite, JWT, bcryptjs
-- **Front-end:** TypeScript, React, Vite, Apollo Client, React Router, Zustand, TailwindCSS, shadcn/ui (Radix), Lucide, Sonner
+- **Back-end:** TypeScript, Express, Apollo Server, TypeGraphQL, Prisma, SQLite, JWT, bcryptjs, Vitest, Supertest
+- **Front-end:** TypeScript, React, Vite, Apollo Client, React Router, Zustand, TailwindCSS, shadcn/ui (Radix), Lucide, Sonner, Vitest
+- **Infra:** Docker, Docker Compose, Nginx
 
 ## Como rodar
 
@@ -74,6 +75,38 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
+### Com Docker
+
+Pré-requisito: Docker com Compose. Na raiz do projeto:
+
+```bash
+JWT_SECRET=um-segredo-forte docker compose up --build
+```
+
+- Web: http://localhost:8080
+- API: http://localhost:4000/graphql
+
+A API aplica as migrations ao subir. O banco SQLite e os avatares ficam nos volumes `api-data` e `api-uploads`,
+então os dados continuam lá entre reinícios (`docker compose down -v` apaga tudo). Sem `JWT_SECRET`, o compose
+usa um segredo padrão, que serve só para testar localmente.
+
+## Extras
+
+Além do que o desafio pede, foram adicionados:
+
+- **Upload de avatar:** na página de perfil, o botão de câmera envia uma foto (PNG, JPG ou WEBP). O front
+  recorta e reduz a imagem para 256×256 antes de enviar; a API valida tipo e tamanho (máx. 2 MB), salva em
+  disco e serve em `/uploads`. O avatar aparece no header e no perfil, com as iniciais como fallback.
+- **Testes automatizados:**
+  - **API** (`cd backend && npm test`): testes de integração com Vitest + Supertest que sobem a API GraphQL
+    completa contra um banco SQLite separado (`prisma/test.db`, recriado pelas migrations a cada execução).
+    Cobrem cadastro/login, `me`, CORS, CRUD de categorias e transações, isolamento de dados entre usuários
+    e upload/remoção de avatar.
+  - **Web** (`cd frontend && npm test`): testes unitários com Vitest das funções de formatação de valores e
+    datas, máscara do input de valor, iniciais, URL do avatar e estatísticas de categorias.
+- **Docker:** Dockerfile multi-stage da API (Node 22, rodando como usuário não-root) e do front (build com Vite
+  servido por Nginx não-root, com fallback de rotas do SPA), orquestrados pelo `docker-compose.yml`.
+
 ## Variáveis de ambiente
 
 **backend/.env**
@@ -84,6 +117,7 @@ npm run dev                 # http://localhost:5173
 | `DATABASE_URL` | URL do banco SQLite (ex.: `file:./dev.db`) |
 | `PORT` | Porta HTTP da API (padrão `4000`) |
 | `FRONTEND_URL` | Origem liberada no CORS (padrão `http://localhost:5173`) |
+| `UPLOAD_DIR` | Pasta onde os avatares são salvos (padrão `uploads`) |
 
 **frontend/.env**
 
@@ -99,6 +133,7 @@ npm run dev                 # http://localhost:5173
 | Mutation | `login(data)` | Autentica e retorna `{ token, user }` |
 | Query | `me` | Usuário logado |
 | Mutation | `updateUser(data)` | Atualiza o nome do usuário logado |
+| Mutation | `updateAvatar(image)` / `removeAvatar` | Envia (imagem em data URL base64) ou remove o avatar |
 | Query | `listCategories` | Categorias do usuário logado |
 | Mutation | `createCategory(data)` / `updateCategory(id, data)` / `deleteCategory(id)` | CRUD de categorias |
 | Query | `listTransactions` | Transações do usuário logado, da mais recente para a mais antiga |

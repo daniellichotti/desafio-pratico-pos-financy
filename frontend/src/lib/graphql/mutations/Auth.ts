@@ -8,6 +8,7 @@ export const LOGIN = gql`
         id
         name
         email
+        avatarUrl
         createdAt
         updatedAt
       }
@@ -23,6 +24,7 @@ export const REGISTER = gql`
         id
         name
         email
+        avatarUrl
         createdAt
         updatedAt
       }
@@ -36,6 +38,33 @@ export const UPDATE_USER = gql`
       id
       name
       email
+      avatarUrl
+      createdAt
+      updatedAt
+    }
+  }
+`
+
+export const UPDATE_AVATAR = gql`
+  mutation UpdateAvatar($image: String!) {
+    updateAvatar(image: $image) {
+      id
+      name
+      email
+      avatarUrl
+      createdAt
+      updatedAt
+    }
+  }
+`
+
+export const REMOVE_AVATAR = gql`
+  mutation RemoveAvatar {
+    removeAvatar {
+      id
+      name
+      email
+      avatarUrl
       createdAt
       updatedAt
     }

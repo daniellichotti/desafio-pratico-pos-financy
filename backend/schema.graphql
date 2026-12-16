@@ -52,6 +52,10 @@ type Mutation {
   deleteTransaction(id: String!): Boolean!
   login(data: LoginInput!): LoginOutput!
   register(data: RegisterInput!): RegisterOutput!
+  removeAvatar: UserModel!
+
+  """Atualiza o avatar a partir de uma imagem em data URL (base64)"""
+  updateAvatar(image: String!): UserModel!
   updateCategory(data: UpdateCategoryInput!, id: String!): CategoryModel!
   updateTransaction(data: UpdateTransactionInput!, id: String!): TransactionModel!
   updateUser(data: UpdateUserInput!): UserModel!
@@ -115,6 +119,7 @@ input UpdateUserInput {
 }
 
 type UserModel {
+  avatarUrl: String
   createdAt: DateTimeISO!
   email: String!
   id: ID!

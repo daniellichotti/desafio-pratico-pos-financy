@@ -4,3 +4,7 @@ node_modules
 
 prisma/*.db
 prisma/*.db-journal
+
+# avatares enviados
+uploads/
+test-uploads/

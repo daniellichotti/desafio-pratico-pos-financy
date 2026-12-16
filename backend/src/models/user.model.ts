@@ -11,6 +11,9 @@ export class UserModel {
   @Field(() => String)
   email!: string
 
+  @Field(() => String, { nullable: true })
+  avatarUrl?: string | null
+
   @Field(() => GraphQLISODateTime)
   createdAt!: Date
 

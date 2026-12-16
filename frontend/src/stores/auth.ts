@@ -2,7 +2,13 @@ import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import { apolloClient } from '@/lib/graphql/apollo'
 import type { User, RegisterInput, LoginInput } from '@/types'
-import { LOGIN, REGISTER, UPDATE_USER } from '@/lib/graphql/mutations/Auth'
+import {
+  LOGIN,
+  REGISTER,
+  REMOVE_AVATAR,
+  UPDATE_AVATAR,
+  UPDATE_USER,
+} from '@/lib/graphql/mutations/Auth'
 
 type AuthPayload = {
   token: string
@@ -19,6 +25,14 @@ type LoginMutationData = {
 
 type UpdateUserMutationData = {
   updateUser: User
+}
+
+type UpdateAvatarMutationData = {
+  updateAvatar: User
+}
+
+type RemoveAvatarMutationData = {
+  removeAvatar: User
 }
 
 // "Lembrar-me": com a opção marcada a sessão fica no localStorage;
@@ -51,6 +65,8 @@ interface AuthState {
   signup: (data: RegisterInput) => Promise<boolean>
   login: (data: LoginInput, remember?: boolean) => Promise<boolean>
   updateUser: (name: string) => Promise<boolean>
+  updateAvatar: (image: string) => Promise<boolean>
+  removeAvatar: () => Promise<boolean>
   logout: () => void
 }
 
@@ -113,6 +129,30 @@ export const useAuthStore = create<AuthState>()(
         })
         if (data?.updateUser) {
           set({ user: data.updateUser })
+          return true
+        }
+        return false
+      },
+      updateAvatar: async (image: string) => {
+        const { data } = await apolloClient.mutate<
+          UpdateAvatarMutationData,
+          { image: string }
+        >({
+          mutation: UPDATE_AVATAR,
+          variables: { image },
+        })
+        if (data?.updateAvatar) {
+          set({ user: data.updateAvatar })
+          return true
+        }
+        return false
+      },
+      removeAvatar: async () => {
+        const { data } = await apolloClient.mutate<RemoveAvatarMutationData>({
+          mutation: REMOVE_AVATAR,
+        })
+        if (data?.removeAvatar) {
+          set({ user: data.removeAvatar })
           return true
         }
         return false

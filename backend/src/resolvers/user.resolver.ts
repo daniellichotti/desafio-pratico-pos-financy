@@ -22,4 +22,19 @@ export class UserResolver {
   ): Promise<UserModel> {
     return this.userService.updateUser(user.id, data)
   }
+
+  @Mutation(() => UserModel, {
+    description: 'Atualiza o avatar a partir de uma imagem em data URL (base64)',
+  })
+  async updateAvatar(
+    @Arg('image', () => String) image: string,
+    @GqlUser() user: UserModel
+  ): Promise<UserModel> {
+    return this.userService.updateAvatar(user.id, image, user.avatarUrl)
+  }
+
+  @Mutation(() => UserModel)
+  async removeAvatar(@GqlUser() user: UserModel): Promise<UserModel> {
+    return this.userService.removeAvatar(user.id, user.avatarUrl)
+  }
 }

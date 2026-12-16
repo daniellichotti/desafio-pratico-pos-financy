@@ -81,6 +81,12 @@ export function getInitials(name?: string | null): string {
   return `${first}${last}`.toUpperCase()
 }
 
+// O avatar é salvo como caminho relativo (/uploads/...) servido pela API
+export function getAvatarUrl(path?: string | null): string | undefined {
+  if (!path) return undefined
+  return new URL(path, import.meta.env.VITE_BACKEND_URL).toString()
+}
+
 /** Mensagem de erro vinda da API (GraphQL) ou um texto padrão */
 export function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message) return error.message
